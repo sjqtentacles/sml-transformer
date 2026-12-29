@@ -57,6 +57,10 @@ Conventions match GPT-2 exactly: HF `Conv1D` linear layout (`y = x@W + b`), head
 split by columns, scaled dot-product attention with a causal mask, `gelu_new`
 tanh approximation, and biased LayerNorm variance.
 
+Misuse raises `Tensor.Shape` with a message naming the argument: a weight of the
+wrong shape, `nHeads` that is not positive or does not divide the width, a token
+id outside the table, or a row range outside the tensor.
+
 ## Testing
 
 ```
@@ -64,7 +68,7 @@ make test       # MLton
 make test-poly  # Poly/ML
 ```
 
-9 assertions, green on MLton and Poly/ML with byte-identical output. The
+40 assertions, green on MLton and Poly/ML with byte-identical output. The
 reference (golden) values are **NumPy-derived** — see `tools/gen_reference.py`,
 which computes each op (softmax, gelu, layernorm, linear, attention, block) on
 fixed tiny inputs with GPT-2-exact math; the SML must reproduce them within
