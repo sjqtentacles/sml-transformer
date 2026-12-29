@@ -68,7 +68,7 @@ make test       # MLton
 make test-poly  # Poly/ML
 ```
 
-40 assertions, green on MLton and Poly/ML with byte-identical output. The
+44 assertions, green on MLton and Poly/ML with byte-identical output. The
 reference (golden) values are **NumPy-derived** — see `tools/gen_reference.py`,
 which computes each op (softmax, gelu, layernorm, linear, attention, block) on
 fixed tiny inputs with GPT-2-exact math; the SML must reproduce them within

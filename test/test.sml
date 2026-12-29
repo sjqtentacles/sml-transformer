@@ -129,6 +129,16 @@ struct
       val () = ckShape "bFcProj [1] is not broadcast" "block: bFcProj"
                  (blk {ln2g=one4, wFc=wfc, bFc=T.zeros [16], wFcProj=wfp, bFcProj=T.ones [1]})
 
+      val () = section "vectors given as [1,d] rows"
+      fun row t = T.reshape [1, T.numel t] t
+      val g4 = T.fromList [4] [1.0, 2.0, 0.5, ~1.0]
+      val () = ck "layerNorm" (ln (g4, bp) r14 (), ln (row g4, row bp) r14 ())
+      val () = ck "attention" (att (2, wq, bq, wp, bp) x (), att (2, wq, row bq, wp, row bp) x ())
+      val () = checkString "attention on an empty sequence" ("0,4",
+                 dims (att (2, wq, row bq, wp, row bp) (T.zeros [0,4])))
+      val () = ckShape "a column is not a vector" "attention: bProj"
+                 (att (2, wq, bq, wp, T.reshape [4,1] bp) x)
+
       val () = section "row ranges and empty shapes"
       val () = ckShape "embed id = vocab" "embed: id 3 not in [0,3)" (fn () => X.embed tbl [3])
       val () = ckShape "embed id < 0" "embed: id ~1 not in [0,3)" (fn () => X.embed tbl [0,~1])

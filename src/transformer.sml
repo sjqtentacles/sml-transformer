@@ -28,6 +28,10 @@ struct
          else raise Tensor.Shape (what ^ " must have shape " ^ shapeStr want
                                   ^ ", got " ^ shapeStr got) end
 
+  (* a vector of n: shape [n], or the row [1, n], which broadcasts the same way *)
+  fun expectVector what n t =
+      if Tensor.shape t = [1, n] then () else expectShape what [n] t
+
   (* Build a [length rows, d] tensor. Unlike Tensor.fromRows this keeps the
      width d when there are no rows. *)
   fun ofRows d rows = Tensor.fromList [length rows, d] (List.concat rows)
@@ -70,8 +74,8 @@ struct
     | zip3 _ _ = []
   fun layerNorm {eps, g, b} x =
       let val (_, width) = dims2 "layerNorm: x" x
-          val () = expectShape "layerNorm: g" [width] g
-          val () = expectShape "layerNorm: b" [width] b
+          val () = expectVector "layerNorm: g" width g
+          val () = expectVector "layerNorm: b" width b
           val gr = Tensor.toList g
           val br = Tensor.toList b
           fun normRow row =
@@ -111,9 +115,9 @@ struct
                            ^ " must be positive and divide the width "
                            ^ Int.toString C)
           val () = expectShape "attention: wQkv" [C, 3 * C] wQkv
-          val () = expectShape "attention: bQkv" [3 * C] bQkv
+          val () = expectVector "attention: bQkv" (3 * C) bQkv
           val () = expectShape "attention: wProj" [C, C] wProj
-          val () = expectShape "attention: bProj" [C] bProj
+          val () = expectVector "attention: bProj" C bProj
           val hdim = C div nHeads
           val qkv  = linear {w = wQkv, b = bQkv} x
           val q = colSlice (0, C) qkv
@@ -139,14 +143,14 @@ struct
              ln2g, ln2b, wFc, bFc, wFcProj, bFcProj} x =
       let val (_, C) = dims2 "block: x" x
           val (_, m) = dims2 "block: wFc" wFc
-          val () = expectShape "block: ln1g" [C] ln1g
-          val () = expectShape "block: ln1b" [C] ln1b
-          val () = expectShape "block: ln2g" [C] ln2g
-          val () = expectShape "block: ln2b" [C] ln2b
+          val () = expectVector "block: ln1g" C ln1g
+          val () = expectVector "block: ln1b" C ln1b
+          val () = expectVector "block: ln2g" C ln2g
+          val () = expectVector "block: ln2b" C ln2b
           val () = expectShape "block: wFc" [C, m] wFc
-          val () = expectShape "block: bFc" [m] bFc
+          val () = expectVector "block: bFc" m bFc
           val () = expectShape "block: wFcProj" [m, C] wFcProj
-          val () = expectShape "block: bFcProj" [C] bFcProj
+          val () = expectVector "block: bFcProj" C bFcProj
           val a = Tensor.add x
                     (attention {nHeads = nHeads, wQkv = wQkv, bQkv = bQkv,
                                 wProj = wProj, bProj = bProj}
