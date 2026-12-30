@@ -7,7 +7,12 @@
 
    Reusable for any transformer (GPT-2/3, BERT, ...). All ops are pure and
    deterministic (compare reals with `Tensor.approxEq`, never `Real.toString`),
-   so results are byte-identical under MLton and Poly/ML. *)
+   so results are byte-identical under MLton and Poly/ML.
+
+   Arguments of the wrong shape, a token id outside the table and a row range
+   outside the tensor raise `Tensor.Shape` with a message naming the argument.
+   Vector arguments (g, b and the biases) may also be rows, [1, d] for [d].
+   An empty selection keeps its width: `embed t []` is [0, d]. *)
 
 signature TRANSFORMER =
 sig
